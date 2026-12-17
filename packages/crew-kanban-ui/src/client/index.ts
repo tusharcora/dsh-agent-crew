@@ -4,7 +4,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type {} from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-agent-team/types'
 import type {} from '@deepseek-ai/dsh-crew-kanban/remote'
 import remote from '@deepseek-ai/dsh-crew-kanban/remote'
@@ -41,7 +41,7 @@ declare module '@deepseek-ai/cordis' {
 export const BOARD_TAB_ID = '@deepseek-ai/dsh-crew-kanban-ui'
 
 /** Registries available before the Remote mounts. */
-export const inject = ['slots', 'locale', 'remote', 'sidebarRightTabs']
+export const inject = ['slots', 'locale', 'remote']
 
 /**
  * Register the copy, tab type, tab body and shared board for the Remote's lifetime.
@@ -51,10 +51,6 @@ export const inject = ['slots', 'locale', 'remote', 'sidebarRightTabs']
 export async function apply(ctx: Context): Promise<() => Promise<void>> {
   ctx.effect(() => ctx.locale.register('crewKanban', { en, zh }), 'crew-kanban-ui: locale')
   const t = ctx.locale.bind('crewKanban')
-  ctx.effect(() => ctx.sidebarRightTabs.register({
-    id: BOARD_TAB_ID, kind: 'crew-board', title: () => t('tab.title'),
-    guide: [{ id: 'crew-board', order: 61, title: () => t('tab.title'), description: () => t('tab.description') }],
-  }), 'crew-kanban-ui: tab type')
   const unmount = await ctx.remote.$mount(remote)
   const ui = ctx.inject(['remote.crewKanban'], (inner) => {
     const moveFor = (sessionId: SessionId): MoveTask => async (task, from, to) => {
@@ -67,8 +63,8 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       }
     }
     inner.reflect.provide('crewBoards', { Board: KanbanBoard, moveFor } satisfies CrewBoards)
-    inner.slots.inject('sidebar.right.pane.tab', () => inner.slots.register({
-      name: 'sidebar.right.pane.tab', key: BOARD_TAB_ID, locale: 'crewKanban',
+    inner.slots.inject('crew.activity.view', () => inner.slots.register({
+      name: 'crew.activity.view', id: BOARD_TAB_ID, order: 10, locale: 'crewKanban', label: () => t('tab.title'),
       inject: (key: string) => ({ move: moveFor(SessionId(key)) }),
     }, BoardTab))
   })

@@ -4,7 +4,7 @@ import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots
 import type { SessionEventSource } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { CrewFaceProps } from '@deepseek-ai/dsh-crew-faces/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type {} from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-subagent/client'
 import { foldTools, toolMap } from './tools.ts'
@@ -32,7 +32,7 @@ export interface ToolMapTabInjected {
   readonly crewFace: (preset: string | undefined) => { readonly name: string; readonly design: CrewFaceProps['design'] } | undefined
 }
 
-type Props = Pick<PropsRuntime<'sidebar.right.pane.tab'>, 'sessionId' | 'useProjection' | 'useSessions'>
+type Props = Pick<PropsRuntime<'crew.activity.view'>, 'sessionId' | 'useProjection' | 'useSessions'>
   & PropsLocale<'crewToolMap'> & ToolMapTabInjected
 
 const EMPTY = { revision: -1, entries: [] } as const

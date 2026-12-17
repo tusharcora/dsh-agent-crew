@@ -47,8 +47,6 @@ export function ErrandsPage({ useErrands, useAvailable, start, open, act, t }: I
     <main className={css.page}>
       <div className={css.column}>
         <header className={css.hero}>
-          <p className={css.eyebrow}>{t('errand.eyebrow')}</p>
-          <h1 className={css.title}>{t('errand.title')}</h1>
           <p className={css.summary}>{t('errand.summary', { running: String(running), waiting: String(waiting) })}</p>
         </header>
         {!available

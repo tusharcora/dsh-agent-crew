@@ -4,7 +4,6 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-crew-faces/client'
 import { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -42,7 +41,7 @@ declare module '@deepseek-ai/cordis' {
 export const TOOL_MAP_TAB_ID = '@deepseek-ai/dsh-crew-tool-map-ui'
 
 /** Services the tab reads. */
-export const inject = ['slots', 'locale', 'sessions', 'sidebarRightTabs', 'crew', 'crewFaces']
+export const inject = ['slots', 'locale', 'sessions', 'crew', 'crewFaces']
 
 /**
  * Register the copy, the tab type, the tab body and the shared view.
@@ -68,12 +67,8 @@ export function apply(ctx: Context): void {
     return member === undefined ? undefined : { name: crew.name(member), design: crew.design(member) }
   }
   ctx.reflect.provide('crewToolMaps', { View: ToolMapView } satisfies CrewToolMaps)
-  ctx.effect(() => ctx.sidebarRightTabs.register({
-    id: TOOL_MAP_TAB_ID, kind: 'crew-tools', title: () => t('tab.title'),
-    guide: [{ id: 'crew-tools', order: 63, title: () => t('tab.title'), description: () => t('tab.description') }],
-  }), 'crew-tool-map-ui: tab type')
-  ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
-    name: 'sidebar.right.pane.tab', key: TOOL_MAP_TAB_ID, locale: 'crewToolMap',
+  ctx.slots.inject('crew.activity.view', () => ctx.slots.register({
+    name: 'crew.activity.view', id: TOOL_MAP_TAB_ID, order: 30, locale: 'crewToolMap', label: () => t('tab.title'),
     inject: (key: string): ToolMapTabInjected => ({
       Face: ctx.crewFaces.Face, retain, crewFace, events: sessions.binding(SessionId(key))?.eventSource,
     }),

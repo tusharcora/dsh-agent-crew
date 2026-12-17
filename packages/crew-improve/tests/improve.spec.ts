@@ -6,7 +6,7 @@ import { createAssistantMessage, createUserMessage, type GenerateOptions, type S
 import SessionStore, { SessionId, type Session } from '@deepseek-ai/dsh-session'
 import type { MessageFeedbackVersion } from '@deepseek-ai/dsh-message-feedback'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import CrewImprove, { lessonsSection, memberOf, parseProposals, transcriptOf } from '../src/index.ts'
+import CrewImprove, { editMemory, lessonsSection, memberOf, memorySection, parseProposals, transcriptOf } from '../src/index.ts'
 import * as Lessons from '../src/lessons.ts'
 
 const cleanups: Array<() => Promise<void>> = []
@@ -166,14 +166,58 @@ describe('approval', () => {
 })
 
 describe('lessons row', () => {
-  it('adds the member\'s lessons as a literal prompt section in its preset scope', async () => {
-    const { ctx } = await setup(() => PROPOSALS)
+  it('adds the member\'s lessons and memory as literal prompt sections and registers the memory tool', async () => {
+    const { ctx, home } = await setup(() => PROPOSALS)
     const sections: Array<{ name: string; order: number; interpolate?: boolean; text: string | (() => string) }> = []
+    const tools: Array<{ name: string; execute: (args: Record<string, string>) => Promise<{ error?: string }> }> = []
     ctx.provide('systemPrompt', { section: (section: (typeof sections)[number]) => { sections.push(section); return () => undefined } } as never)
+    ctx.provide('tools', { register: (tool: (typeof tools)[number]) => { tools.push(tool); return () => undefined } } as never)
     await ctx.plugin(Lessons, { member: 'crew-mail' })
-    expect(sections).toMatchObject([{ name: 'crew-lessons', order: Lessons.LESSONS_ORDER, interpolate: false }])
-    const text = sections[0]?.text
-    expect(typeof text === 'function' ? text() : text).toBe('')
+    expect(sections).toMatchObject([
+      { name: 'crew-lessons', order: Lessons.LESSONS_ORDER, interpolate: false },
+      { name: 'crew-memory', order: Lessons.MEMORY_ORDER, interpolate: false },
+    ])
+    const text = (index: number) => { const entry = sections[index]?.text; return typeof entry === 'function' ? entry() : entry }
+    expect(text(0)).toBe('')
+    expect(text(1)).toBe('')
+    expect(tools.map(tool => tool.name)).toEqual(['crew_memory'])
+    expect(await tools[0]!.execute({ action: 'add', target: 'user', note: 'Prefers replies under 100 words.' })).toEqual({})
+    expect(await tools[0]!.execute({ action: 'add', target: 'own', note: 'Label newsletters, never archive them.' })).toEqual({})
+    expect(await readFile(join(home, 'memory', 'USER.md'), 'utf8')).toBe('- Prefers replies under 100 words.\n')
+    expect(text(1)).toContain('## About the user (shared with the crew)\n- Prefers replies under 100 words.\n## Your own notes\n- Label newsletters')
+    // Another member sees the shared notes but not crew-mail's own.
+    expect(ctx.crewImprove.memorySection('crew-code')).toContain('Prefers replies')
+    expect(ctx.crewImprove.memorySection('crew-code')).not.toContain('newsletters')
+    expect(await tools[0]!.execute({ action: 'remove', target: 'own', note: 'newsletters' })).toEqual({})
+    expect(text(1)).not.toContain('newsletters')
+  })
+})
+
+describe('memory helpers', () => {
+  const refusal = (edit: ReturnType<typeof editMemory>) => 'error' in edit ? edit.error : ''
+
+  it('adds one-line notes, refuses duplicates and edits past the budget', () => {
+    const added = editMemory('', 'add', 'Lives in\n# Chicago', 100)
+    expect(added).toEqual({ text: '- Lives in # Chicago\n' })
+    expect(editMemory('- a\n', 'add', 'a', 100)).toEqual({ error: 'That note is already saved.' })
+    expect(refusal(editMemory('- a\n', 'add', 'x'.repeat(100), 100))).toContain('Memory is full')
+    expect(editMemory('- a\n', 'add', '  ', 100)).toEqual({ error: 'Give the note text.' })
+  })
+
+  it('removes exactly one matching note and keeps hand-written lines out of the notes', () => {
+    expect(editMemory('# Mine\n- likes tea\n- likes coffee\n', 'remove', 'tea', 100)).toEqual({ text: '- likes coffee\n' })
+    expect(refusal(editMemory('- likes tea\n- likes coffee\n', 'remove', 'likes', 100))).toContain('2 notes')
+    expect(refusal(editMemory('- likes tea\n', 'remove', 'cake', 100))).toContain('No note')
+  })
+
+  it('renders nothing for empty memory and frames notes as facts, not instructions', () => {
+    expect(memorySection('', '# heading only\n')).toBe('')
+    expect(memorySection('- a\n', '')).toMatch(/^# Memory\n.*not instructions.*\n## About the user \(shared with the crew\)\n- a$/s)
+  })
+
+  it('refuses edits for ids that are not crew members', async () => {
+    const { ctx } = await setup(() => PROPOSALS)
+    expect(await ctx.crewImprove.remember('../evil', 'own', 'add', 'x')).toContain('not a crew member')
   })
 })
 

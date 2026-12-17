@@ -60,7 +60,7 @@ export function CrewLearning({ useLearning, refreshLearning, decide, nameOf, t }
       {state.data?.lastError !== undefined && <p className={css.error}>{t('learn.lastError', { error: state.data.lastError })}</p>}
       {notice !== undefined && <p className={css.error} role="alert">{notice}</p>}
 
-      <h4 className={css.subheading}>{t('learn.proposals')}</h4>
+      <h4 className={css.label}>{t('learn.proposals')}</h4>
       {state.loaded && proposals.length === 0 && <p className={css.hint}>{t('learn.noProposals')}</p>}
       {proposals.map(proposal => (
         <article key={proposal.id} className={css.connection} aria-label={t('learn.proposalLabel', { name: name(proposal.member) })}>
@@ -82,13 +82,13 @@ export function CrewLearning({ useLearning, refreshLearning, decide, nameOf, t }
         </article>
       ))}
 
-      <h4 className={css.subheading}>{t('learn.lessons')}</h4>
+      <h4 className={css.label}>{t('learn.lessons')}</h4>
       {state.loaded && lessons.length === 0 && <p className={css.hint}>{t('learn.noLessons')}</p>}
-      <ul className={css.simple}>
+      <ul className={css.lessons}>
         {lessons.map(lesson => (
           <li key={lesson.id}>
-            <span><span className={css.connectionName}>{name(lesson.member)}</span> {lesson.text}
-              <span className={css.uses}> {t('learn.approvedAt', { time: when(lesson.approvedAt) })}</span></span>
+            <span className={css.lessonText}><span className={css.lessonWho}>{name(lesson.member)}</span>{lesson.text}
+              <span className={css.uses}>{t('learn.approvedAt', { time: when(lesson.approvedAt) })}</span></span>
             <Button variant="ghost" size="sm" disabled={busy !== undefined}
               aria-label={t('learn.forgetLabel', { name: name(lesson.member), lesson: lesson.text })}
               onClick={() => { act('forget', lesson.id) }}>{t('learn.forget')}</Button>
