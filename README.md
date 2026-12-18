@@ -89,8 +89,8 @@ dsh plugin --profile web add dsh-web-artifact-designer
 
 Crew works without any accounts. Connect them from the **Connections** tab of the Crew hub when you want the matching tools:
 
-- **Google**: Gmail and Calendar, for the Mail and Life members and the Today page.
-- **GitHub**: your open pull requests on the Today page.
+- **Google**: Gmail and Calendar, for the Mail and Life members and the Today tab of the Crew hub.
+- **GitHub**: your open pull requests on the Today tab.
 - **Slack**: mention the crew from a Slack channel.
 
 Credentials are kept in dsh's credential store, never in plugin files.
