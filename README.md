@@ -50,6 +50,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | **Routines** | Recurring jobs per member, such as a weekday morning brief, delivered into the member's own chat. |
 | **Personality** | Give each member a tone (plain, direct or witty) and a short backstory. |
 | **Action checker** | Before a member acts, Crew compares the action with what you actually asked and asks you first when something looks off: mail to an address you never mentioned, uploads to an unknown host, a script piped to a shell, secrets sent out, destructive commands, or injected instructions. |
+| **Commit credit** | Members that run git, such as Code, end each commit message with `Co-Authored-By: <member> <email>`, like Claude Code does. Set `coAuthorEmail` on the `crew-roster` plugin to a GitHub account's noreply address to turn it on; that account's picture then shows on the commits. |
 
 ## Install
 

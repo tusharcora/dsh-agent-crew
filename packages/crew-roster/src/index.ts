@@ -48,11 +48,14 @@ declare module '@deepseek-ai/cordis' {
 export interface Config {
   /** Folder holding `members.json`. */
   homeDirectory: string
+  /** Email for the Co-Authored-By line members with a shell add to their commits, such as a GitHub bot account's; empty adds none. */
+  coAuthorEmail?: string
 }
 
 /** Config schema. */
 export const Config: z<Config> = z.object({
   homeDirectory: z.string().required().description('Folder holding members.json.'),
+  coAuthorEmail: z.string().description('Email for the Co-Authored-By line crew members add to their git commits; empty adds none.'),
 })
 
 interface StoreFile {
@@ -192,7 +195,9 @@ export class CrewRosterService extends TypertRemoteService {
     for (const member of this.members) {
       try {
         const credentials = this.ctx.get('credentials') !== undefined
-        this.registered.set(member.id, await this.ctx.agentPresets.register(presetFor(member, this.members, process.platform, credentials)))
+        this.registered.set(member.id, await this.ctx.agentPresets.register(presetFor(
+          member, this.members, process.platform, credentials, this.config.coAuthorEmail ?? '',
+        )))
       } catch (error: unknown) {
         this.ctx.logger.warn(`crew-roster: preset ${member.id} not registered: ${String(error)}`)
       }
