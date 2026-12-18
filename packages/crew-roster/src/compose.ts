@@ -133,6 +133,15 @@ export const HEAVY_GUIDANCE = `\nHeavy mode: for a hard, open-ended or high-stak
   + 'several times in the same step, giving the same question to the two to four teammates best suited to it; those calls '
   + 'run in parallel. Then compare the answers, say where they agree and where they differ, and give one combined answer.'
 
+/**
+ * Added to members with a shell when the crew has a co-author email: they credit themselves on the commits they make.
+ * @param name - the member's name.
+ * @param email - the crew's co-author email.
+ * @returns the guidance.
+ */
+export const commitGuidance = (name: string, email: string): string => '\nWhen you make a git commit, end its message '
+  + `with a blank line and then this line, exactly: Co-Authored-By: ${name} <${email}>`
+
 /** The member's backstory and tone, as lines after its instructions. */
 const character = (member: CrewMember): string => {
   const backstory = member.backstory?.trim() ?? ''
@@ -149,10 +158,12 @@ const row = (id: string, name: string, config?: Record<string, unknown>, disable
  * @param crew - the whole roster, read for the teammates.
  * @param platform - Host platform, which picks bash or PowerShell.
  * @param credentials - whether a credentials provider exists; without one, connections that read the credential store stay off.
+ * @param coAuthorEmail - email for the Co-Authored-By line members with a shell add to their commits; none adds no line.
  * @returns the preset definition.
  */
 export function presetFor(
   member: CrewMember, crew: readonly CrewMember[], platform: NodeJS.Platform = process.platform, credentials = true,
+  coAuthorEmail = '',
 ): PresetDefinition {
   const others = crew.filter(entry => entry.id !== member.id)
   const roster = others.length > 0
@@ -163,7 +174,7 @@ export function presetFor(
   const local = files !== 'none' || shell
   const guidance = [
     web ? LIVE_GUIDANCE : '', local ? WORKSPACE_GUIDANCE : '', member.lead === true && others.length > 1 ? HEAVY_GUIDANCE : '',
-    member.lead === true ? ERRAND_GUIDANCE : '',
+    member.lead === true ? ERRAND_GUIDANCE : '', shell && coAuthorEmail !== '' ? commitGuidance(member.name, coAuthorEmail) : '',
   ].join('')
   const plugins: PluginRow[] = [
     row('persona', '@deepseek-ai/dsh-persona', { prefix: `${member.persona.trim()}${character(member)}${guidance}${roster}\n` }),

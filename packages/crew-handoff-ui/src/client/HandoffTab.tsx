@@ -2,7 +2,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SessionEventSource } from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type {} from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-subagent/client'
 import { handoffsOf } from './handoffs.ts'
@@ -16,7 +16,7 @@ export interface HandoffTabInjected extends Omit<HandoffViewProps, 'data' | 't'>
   readonly events: SessionEventSource | undefined
 }
 
-type Props = Pick<PropsRuntime<'sidebar.right.pane.tab'>, 'sessionId' | 'useProjection' | 'useSessions' | 'useSessionStatus'>
+type Props = Pick<PropsRuntime<'crew.activity.view'>, 'sessionId' | 'useProjection' | 'useSessions' | 'useSessionStatus'>
   & PropsLocale<'crewHandoff'> & HandoffTabInjected
 
 const EMPTY = { revision: -1, entries: [] } as const

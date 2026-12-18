@@ -80,6 +80,16 @@ describe('presetFor', () => {
     expect(String((presetFor(reader, [reader]).plugins[0]?.config as Record<string, unknown>)['prefix'])).toContain('crew_workspaces')
   })
 
+  it('tells members with a shell to credit themselves on commits only when a co-author email is set', () => {
+    const prefixOf = (member: CrewMember, email?: string) =>
+      String((presetFor(member, [member], 'darwin', true, email).plugins[0]?.config as Record<string, unknown>)['prefix'])
+    const coder = { ...helper, name: 'Code', abilities: { ...helper.abilities, shell: true } }
+    const talker = { ...helper, abilities: { ...helper.abilities, shell: false } }
+    expect(prefixOf(coder, 'crew@users.noreply.github.com')).toContain('Co-Authored-By: Code <crew@users.noreply.github.com>')
+    expect(prefixOf(coder)).not.toContain('Co-Authored-By')
+    expect(prefixOf(talker, 'crew@users.noreply.github.com')).not.toContain('Co-Authored-By')
+  })
+
   it('lists workspaces by title and path, and says when there are none', () => {
     expect(workspaceSummary([{ title: 'Site', path: '/p/site' }, { title: ' ', path: '/p/api' }])).toBe('- Site: /p/site\n- api: /p/api')
     expect(workspaceSummary([])).toBe('The user has no workspaces yet.')

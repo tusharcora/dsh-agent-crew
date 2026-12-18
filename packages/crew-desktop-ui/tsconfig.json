@@ -43,6 +43,9 @@
     },
     {
       "path": "../crew-desktop"
+    },
+    {
+      "path": "../crew-agents-ui"
     }
   ]
 }

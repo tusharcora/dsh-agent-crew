@@ -53,6 +53,7 @@
     "@deepseek-ai/dsh-client-ui-session": "workspace:*",
     "@deepseek-ai/dsh-client-ui-sidebar-right": "workspace:*",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@deepseek-ai/dsh-crew-agents-ui": "workspace:*",
     "@deepseek-ai/dsh-crew-kanban": "workspace:*",
     "@deepseek-ai/dsh-session": "workspace:*",
     "react": "^18.2.0",

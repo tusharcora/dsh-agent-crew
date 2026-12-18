@@ -1,10 +1,10 @@
 /** Right-panel Crew tab: each member's face, name, live status, chat and edit buttons, and adding a member. */
 import { useEffect, useState, type ComponentType } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, IconPlusOutlineRegular, Tag, type TagTone } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { CrewFaceProps } from '@deepseek-ai/dsh-crew-faces/client'
 import type { CrewMember } from '@deepseek-ai/dsh-crew-roster/types'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
-import type { CrewMemberId, CrewMemberState } from '../roster.ts'
+import type { CrewMemberId, CrewMemberState, CrewStatus } from '../roster.ts'
 import type { RosterView } from './crew-roster.ts'
 import { MemberEditor, newMember } from './MemberEditor.tsx'
 import { MemberFace } from './MemberFace.tsx'
@@ -13,6 +13,9 @@ import { routinesIn, type RoutineDraft } from './routines.ts'
 import type { ScheduleCatalogEntry } from '@deepseek-ai/dsh-schedule/client'
 import type {} from './index.ts'
 import css from './CrewPanel.module.css'
+
+/** Status tag tone; the tag's text carries the meaning, so colour is never the only signal. */
+const TONE: Readonly<Record<CrewStatus, TagTone>> = { working: 'info', 'needs-you': 'warning', idle: 'quiet' }
 
 /** What the panel reads and does, without the roster service in the component. */
 export interface CrewPanelInjected {
@@ -78,45 +81,59 @@ export function CrewPanel(props: InjectFace<CrewPanelInjected> & PropsLocale<'cr
   }
   return (
     <>
-      <section aria-label={t('panel.list')}>
+      <section className={css.section} aria-label={t('panel.list')}>
+        <div className={css.sectionHead}>
+          <h2 className={css.sectionTitle}>{t('panel.team')}</h2>
+          <span className={css.count}>{t('panel.count', { count: String(members.length) })}</span>
+          <span className={css.grow} />
+          {roster.loaded && <Button variant="primary" size="sm" icon={<IconPlusOutlineRegular size={14} />}
+            onClick={() => { setEditing(newMember(roster.records)) }}>{t('edit.addTitle')}</Button>}
+        </div>
         {roster.failed && <p className={css.hint} role="alert">{t('edit.unreachable')}</p>}
-        <ul className={css.list}>
+        <ul className={css.grid}>
           {members.map((member) => {
             const record = roster.records.find(entry => entry.id === member.id)
             return (
-              <li key={member.id} className={css.row} data-status={member.status}>
-                <MemberFace Face={Face} member={member} size={36} label={member.name} />
-                <div className={css.text}>
-                  <span className={css.name}>{member.name}</span>
-                  <span className={css.meta}>
-                    <span className={css.chip} data-status={member.status}>{t(`status.${member.status}`)}</span>
-                    {member.sessions.length > 0 && <span>{t('panel.sessions', { count: String(member.sessions.length) })}</span>}
-                    {record?.createdBy !== undefined && <span>{t('panel.addedBy', {
-                      name: members.find(entry => entry.id === record.createdBy)?.name ?? t('panel.anAgent'),
-                    })}</span>}
-                  </span>
+              <li key={member.id} className={css.card} data-status={member.status}>
+                <div className={css.cardHead}>
+                  <MemberFace Face={Face} member={member} size={40} label={member.name} />
+                  <div className={css.text}>
+                    <span className={css.name}>{member.name}</span>
+                    <span className={css.meta}>
+                      {member.sessions.length > 0 && <span>{member.sessions.length === 1
+                        ? t('panel.sessionsOne') : t('panel.sessions', { count: String(member.sessions.length) })}</span>}
+                      {record?.createdBy !== undefined && <span>{t('panel.addedBy', {
+                        name: members.find(entry => entry.id === record.createdBy)?.name ?? t('panel.anAgent'),
+                      })}</span>}
+                    </span>
+                  </div>
+                  <Tag tone={TONE[member.status]}>{t(`status.${member.status}`)}</Tag>
                 </div>
-                {record !== undefined && <Button variant="ghost" size="sm" aria-label={t('edit.editLabel', { name: member.name })}
-                  onClick={() => { setEditing(record) }}>{t('edit.edit')}</Button>}
-                <Button variant="outline" size="sm" aria-label={t('panel.startLabel', { name: member.name })} onClick={() => { void openChat(member.id) }}>
-                  {t('panel.start')}
-                </Button>
+                {record !== undefined && record.description !== '' && <p className={css.description}>{record.description}</p>}
+                <div className={css.cardActions}>
+                  {record !== undefined && <Button variant="ghost" size="sm" aria-label={t('edit.editLabel', { name: member.name })}
+                    onClick={() => { setEditing(record) }}>{t('edit.edit')}</Button>}
+                  <Button variant="outline" size="sm" aria-label={t('panel.startLabel', { name: member.name })} onClick={() => { void openChat(member.id) }}>
+                    {t('panel.start')}
+                  </Button>
+                </div>
               </li>
             )
           })}
         </ul>
-        {roster.loaded && <Button variant="outline" size="sm" onClick={() => { setEditing(newMember(roster.records)) }}>{t('edit.addTitle')}</Button>}
       </section>
       {roster.loaded && gallery.length > 0 && (
-        <section className={css.gallery} aria-label={t('gallery.title')}>
-          <h3 className={css.galleryTitle}>{t('gallery.title')}</h3>
+        <section className={css.section} aria-label={t('gallery.title')}>
+          <div className={css.sectionHead}>
+            <h2 className={css.sectionTitle}>{t('gallery.title')}</h2>
+          </div>
           <p className={css.hint}>{t('gallery.hint')}</p>
-          <ul className={css.list}>
+          <ul className={css.grid}>
             {gallery.map(template => (
-              <li key={template.key} className={css.row}>
-                <Face agentId={`crew-gallery-${template.key}`} design={{ body: template.body, color: '#C9CDD6' }} size={36} />
+              <li key={template.key} className={css.template}>
+                <Face agentId={`crew-gallery-${template.key}`} design={{ body: template.body, color: '#C9CDD6' }} size={32} />
                 <div className={css.text}>
-                  <span className={css.name}>{t(`gallery.${template.key}.name`)}</span>
+                  <span className={css.templateName}>{t(`gallery.${template.key}.name`)}</span>
                   <span className={css.meta}>{t(`gallery.${template.key}.description`)}</span>
                 </div>
                 <Button variant="outline" size="sm" aria-label={t('gallery.addLabel', { name: t(`gallery.${template.key}.name`) })}

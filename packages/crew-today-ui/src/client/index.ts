@@ -1,4 +1,4 @@
-/** Mount the crew-today Remote, then the Today page and its sidebar entry. */
+/** Mount the crew-today Remote, then the Today section of the Crew hub. */
 import type { Context } from '@deepseek-ai/cordis'
 import type { TodayEvent, TodayPullRequest, TodayResult } from '@deepseek-ai/dsh-crew-today/types'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
@@ -10,7 +10,6 @@ import type {} from '@deepseek-ai/dsh-crew-faces/client'
 import type {} from '@deepseek-ai/dsh-crew-stock-chart-ui/client'
 import type {} from '@deepseek-ai/dsh-crew-today/remote'
 import remote from '@deepseek-ai/dsh-crew-today/remote'
-import { TodayIcon } from './TodayIcon.tsx'
 import { TodayPage, type TodayPageInjected } from './TodayPage.tsx'
 import { en, zh, type TodayKey } from './locales.ts'
 
@@ -18,8 +17,6 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap { crewToday: TodayKey }
 }
 
-/** Main-page key and sidebar entry id. */
-export const TODAY_PANEL_ID = '@deepseek-ai/dsh-crew-today-ui'
 
 // shortcut: one fixed ticker; make it a setting when someone asks for a watchlist.
 const SYMBOL = '^GSPC'
@@ -59,10 +56,10 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       calendar: () => settle<TodayResult<TodayEvent>>(() => inner.remote.crewToday.calendar()),
       pullRequests: () => settle<TodayResult<TodayPullRequest>>(() => inner.remote.crewToday.pullRequests()),
     })
-    inner.slots.inject('main', () => inner.slots.register({ name: 'main', key: TODAY_PANEL_ID, locale: 'crewToday', inject: injected }, TodayPage))
-    inner.slots.inject('sidebar.panellist', () => inner.slots.register({
-      name: 'sidebar.panellist', id: TODAY_PANEL_ID, order: 5, locale: 'crewToday', label: () => t('panel'),
-    }, TodayIcon))
+    // First in the Crew hub: the page it opens on.
+    inner.slots.inject('crew.hub.section', () => inner.slots.register({
+      name: 'crew.hub.section', id: 'today', order: 0, locale: 'crewToday', label: () => t('panel'), inject: injected,
+    }, TodayPage))
   })
   try { await ui } catch (error: unknown) { await ui.dispose(); await unmount(); throw error }
   return async () => { await ui.dispose(); await unmount() }

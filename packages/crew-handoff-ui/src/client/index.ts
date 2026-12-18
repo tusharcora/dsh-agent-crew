@@ -4,7 +4,6 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { CrewMemberId } from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-crew-faces/client'
@@ -40,7 +39,7 @@ declare module '@deepseek-ai/cordis' {
 export const HANDOFF_TAB_ID = '@deepseek-ai/dsh-crew-handoff-ui'
 
 /** Services the tab and view read. */
-export const inject = ['slots', 'locale', 'sessions', 'sidebarRightTabs', 'uiWorkspace', 'crew', 'crewFaces']
+export const inject = ['slots', 'locale', 'sessions', 'uiWorkspace', 'crew', 'crewFaces']
 
 /**
  * Register the copy, the tab type, the tab body and the shared view.
@@ -66,12 +65,8 @@ export function apply(ctx: Context): void {
     open: (sessionId) => { ctx.uiWorkspace.openSession(sessionId) },
   }
   ctx.reflect.provide('crewHandoffs', { View: HandoffView, helpers } satisfies CrewHandoffs)
-  ctx.effect(() => ctx.sidebarRightTabs.register({
-    id: HANDOFF_TAB_ID, kind: 'crew-handoffs', title: () => t('tab.title'),
-    guide: [{ id: 'crew-handoffs', order: 62, title: () => t('tab.title'), description: () => t('tab.description') }],
-  }), 'crew-handoff-ui: tab type')
-  ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
-    name: 'sidebar.right.pane.tab', key: HANDOFF_TAB_ID, locale: 'crewHandoff',
+  ctx.slots.inject('crew.activity.view', () => ctx.slots.register({
+    name: 'crew.activity.view', id: HANDOFF_TAB_ID, order: 20, locale: 'crewHandoff', label: () => t('tab.title'),
     inject: (key: string): HandoffTabInjected => ({ ...helpers, events: ctx.sessions.binding(SessionId(key))?.eventSource }),
   }, HandoffTab))
 }

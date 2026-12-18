@@ -1,46 +1,200 @@
-.editor { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 12px; }
-.head { display: flex; align-items: center; gap: 10px; }
-.title { margin: 0; color: var(--dsw-alias-label-primary); font-size: 15px; font-weight: 600; }
-.field { display: flex; flex-direction: column; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
-.hint { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+/* The member editor and its routines: one column of grouped cards, controls matching dsh's Input primitive. */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  padding-bottom: 8px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.field .field { gap: 6px; }
+
+.hint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* The Input primitive's wrapper: full width in a form. */
+.control { display: flex; width: 100%; box-sizing: border-box; }
+
+/* Native controls drawn to match the Input primitive. */
 .input, .textarea {
-  padding: 6px 8px;
-  border: 1px solid var(--dsw-alias-border-l2);
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
   border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
 }
-.textarea { resize: vertical; }
-.input:focus-visible, .textarea:focus-visible, .color:focus-visible {
+
+.input { height: 32px; }
+
+.textarea {
+  padding: 8px 10px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.input:focus, .textarea:focus { border-color: var(--dsw-alias-state-business-primary); }
+
+.input::placeholder, .textarea::placeholder { color: var(--dsw-alias-label-dimmed); }
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-base);
+}
+
+.legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.legend + * { clear: both; }
+
+.bodies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.body, .check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.body { flex-direction: column; padding: 10px 6px; }
+
+.body:hover, .check:hover { background: var(--dsw-alias-interactive-bg-hover); }
+
+.body:has(input:checked), .check:has(input:checked) {
+  border-color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+
+.body:has(input:focus-visible), .check:has(input:focus-visible) {
   outline: 2px solid var(--dsw-alias-state-business-primary);
   outline-offset: 1px;
 }
-.group { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-lg); }
-.legend { padding: 0 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 600; }
-.bodies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 4px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-md);
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
+
+/* Radio and checkbox chips: the chip is the control, the native input stays for forms and screen readers. */
+.body input, .bodies .check input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The colour row sits outside the chip grid. */
+.group > .check { justify-content: flex-start; align-self: flex-start; }
+
+.color {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: 50%;
+  background: none;
   cursor: pointer;
 }
-.body:has(input:checked) { border-color: var(--dsw-alias-border-l4); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1); }
-.body:has(input:focus-visible) { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
-.body input { position: absolute; opacity: 0; pointer-events: none; }
-.check { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-label-primary); font-size: 13px; }
-.color { width: 32px; height: 24px; padding: 0; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: none; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.color::-webkit-color-swatch-wrapper { padding: 0; }
+
+.color::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.toggle + .toggle { border-top: 0.5px solid var(--dsw-alias-border-l2); padding-top: 10px; }
+
+.toggle[data-disabled='true'] { color: var(--dsw-alias-label-tertiary); }
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-base);
+}
+
 .grow { flex: 1; }
-.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); font-size: 13px; }
-.message { margin: 0; color: var(--dsw-alias-state-error-primary); font-size: 12px; }
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-state-error-primary);
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.message { margin: 0; color: var(--dsw-alias-state-error-primary); font-size: 13px; }
+
 .message:empty { display: none; }
 
 .routines {
@@ -57,11 +211,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  font-size: 13px;
 }
 
 .routineText {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
+  color: var(--dsw-alias-label-primary);
   overflow-wrap: anywhere;
 }

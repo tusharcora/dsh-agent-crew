@@ -5,7 +5,7 @@ import { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type {} from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-crew-desktop/remote'
 import remote from '@deepseek-ai/dsh-crew-desktop/remote'
 import { DesktopModel } from './desktop-model.ts'
@@ -20,7 +20,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 }
 
 /** Registries the tab and the Remote need. */
-export const inject = ['locale', 'sessions', 'slots', 'sidebarRightTabs', 'remote']
+export const inject = ['locale', 'sessions', 'slots', 'remote']
 
 /** Desktop tab implementation identity and keyed Slot dispatch key. */
 export const DESKTOP_TAB_ID = '@deepseek-ai/dsh-crew-desktop-ui'
@@ -33,10 +33,6 @@ export const DESKTOP_TAB_ID = '@deepseek-ai/dsh-crew-desktop-ui'
 export async function apply(ctx: Context): Promise<() => Promise<void>> {
   ctx.effect(() => ctx.locale.register('crewDesktop', { en, zh }), 'crew-desktop-ui: locale')
   const t = ctx.locale.bind('crewDesktop')
-  ctx.effect(() => ctx.sidebarRightTabs.register({
-    id: DESKTOP_TAB_ID, kind: 'crew-desktop', title: () => t('tab.title'),
-    guide: [{ id: 'desktop', order: 62, title: () => t('tab.title'), description: () => t('tab.description') }],
-  }), 'crew-desktop-ui: tab type')
   const unmount = await ctx.remote.$mount(remote)
   const ui = ctx.inject(['remote.crewDesktop'], (inner) => {
     const where = async () => {
@@ -49,8 +45,8 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       }
     }
     const models = new WeakMap<SessionBinding, DesktopModel>()
-    inner.slots.inject('sidebar.right.pane.tab', () => inner.slots.register({
-      name: 'sidebar.right.pane.tab', key: DESKTOP_TAB_ID, locale: 'crewDesktop',
+    inner.slots.inject('crew.activity.view', () => inner.slots.register({
+      name: 'crew.activity.view', id: DESKTOP_TAB_ID, order: 40, locale: 'crewDesktop', label: () => t('tab.title'),
       inject: (key: string): DesktopTabInjected => {
         const sessionId = SessionId(key)
         const binding = inner.sessions.binding(sessionId)

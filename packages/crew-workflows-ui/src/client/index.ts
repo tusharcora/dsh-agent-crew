@@ -9,16 +9,12 @@ import type {} from '@deepseek-ai/dsh-crew-agents-ui/client'
 import type {} from '@deepseek-ai/dsh-crew-handoff-ui/client'
 import type {} from '@deepseek-ai/dsh-crew-workflows/remote'
 import remote from '@deepseek-ai/dsh-crew-workflows/remote'
-import { WorkflowsIcon } from './WorkflowsIcon.tsx'
 import { WorkflowsPage, type WorkflowsPageInjected } from './WorkflowsPage.tsx'
 import { en, zh, type WorkflowsKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap { crewWorkflows: WorkflowsKey }
 }
-
-/** Main-page key and sidebar entry id. */
-export const WORKFLOWS_PANEL_ID = '@deepseek-ai/dsh-crew-workflows-ui'
 
 /** Services the page reads before the Remote mounts. */
 export const inject = ['slots', 'locale', 'remote', 'crew', 'crewHandoffs']
@@ -62,11 +58,9 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       members: inner.crew.members.getSnapshot().map(member => ({ id: member.id, name: inner.crew.name(member.id), design: member.face })),
       handoffs: { ...inner.crewHandoffs, t: inner.locale.bind('crewHandoff') },
     })
-    inner.slots.inject('main', () => inner.slots.register({ name: 'main', key: WORKFLOWS_PANEL_ID, locale: 'crewWorkflows', inject: injected }, WorkflowsPage))
-    // Order 11 places the entry directly below Automations (order 10).
-    inner.slots.inject('sidebar.panellist', () => inner.slots.register({
-      name: 'sidebar.panellist', id: WORKFLOWS_PANEL_ID, order: 11, locale: 'crewWorkflows', label: () => t('panel'),
-    }, WorkflowsIcon))
+    inner.slots.inject('crew.hub.section', () => inner.slots.register({
+      name: 'crew.hub.section', id: 'workflows', order: 30, locale: 'crewWorkflows', label: () => t('panel'), inject: injected,
+    }, WorkflowsPage))
   })
   try { await ui } catch (error: unknown) { await ui.dispose(); await unmount(); throw error }
   return async () => { await ui.dispose(); await unmount() }

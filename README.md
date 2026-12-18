@@ -28,7 +28,9 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 
 | Surface | What you get |
 | --- | --- |
-| **Crew sidebar** | Every member with a face and live status: *idle*, *working* or *needs you*. One click opens that member's own chat. |
+| **Crew hub** | One **Crew** page in the sidebar with tabs for Today, Members, Errands, Workflows and Connections. |
+| **Crew tab** | One tab in the right panel: every member with a face and live status (*idle*, *working* or *needs you*), and a switcher for this chat's Board, Handoffs, Tools and Desktop. |
+| **Crew sidebar** | Every member with a face and live status. One click opens that member's own chat. |
 | **Board** | The session's team tasks in four columns. Drag cards yourself or let the lead move them. |
 | **Handoffs** | Which agent got which task, with live state per lane. |
 | **Tools** | Each agent's tool access, call counts and last call, with a read-only call inspector. |
@@ -37,6 +39,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | **Today** | Pending approvals, crew status, a digest, this week's calendar and your open pull requests. |
 | **Desktop** | The latest screen a computer-use agent saw, with **Pause** and **Take over**. |
 | **Slack** | Mention the crew in Slack. Each member answers in its own dsh session, and every reply waits for approval. |
+| **Memory** | Members keep short notes across chats with `crew_memory`: facts about you, shared by the whole crew, and each member's own notes. |
 | **Roster** | Add, edit and remove members. Each is stored on disk and registered as a dsh agent preset. |
 | **Preset gallery** | Add ready-made members in one click: Analyst, Writer, Editor, Fact-checker, Devil's advocate, Tutor, Markets and Product manager. Adjust any of them before saving; the Chief of staff can call them once added. |
 | **Own chats** | Each member keeps one chat of its own, in its own folder, so you can talk to it without picking a workspace. The Crew tab always takes you back to it. |
@@ -47,6 +50,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | **Routines** | Recurring jobs per member, such as a weekday morning brief, delivered into the member's own chat. |
 | **Personality** | Give each member a tone (plain, direct or witty) and a short backstory. |
 | **Action checker** | Before a member acts, Crew compares the action with what you actually asked and asks you first when something looks off: mail to an address you never mentioned, uploads to an unknown host, a script piped to a shell, secrets sent out, destructive commands, or injected instructions. |
+| **Commit credit** | Members that run git, such as Code, end each commit message with `Co-Authored-By: <member> <email>`, like Claude Code does. Set `coAuthorEmail` on the `crew-roster` plugin to a GitHub account's noreply address to turn it on; that account's picture then shows on the commits. |
 
 ## Install
 
@@ -71,7 +75,7 @@ Crew is built against dsh `>=0.2.2-rc.1 <0.3.0`. A few parts need core features 
 | Crew sidebar section | Members listed in the left sidebar | Open members from the **Crew** tab in the right panel |
 | A member's own chat | Opens in the member's own folder, ready to type | Opens in your most recent workspace |
 | Member chats in the sidebar | Shown only in the Crew section and tab | Also listed under **Ungrouped** |
-| **Board** tab | Moves Team tasks between columns | Waits for dsh's agent-team service, which stock dsh doesn't ship |
+| **Board** view | Moves Team tasks between columns | Waits for dsh's agent-team service, which stock dsh doesn't ship |
 
 Everything else (Handoffs, Tools, Chain of thought, Workflows, Today, Desktop, Slack, the roster and learning) works on stock dsh.
 
@@ -83,10 +87,10 @@ dsh plugin --profile web add dsh-web-artifact-designer
 
 ### Optional connections
 
-Crew works without any accounts. Connect them from the Crew tab when you want the matching tools:
+Crew works without any accounts. Connect them from the **Connections** tab of the Crew hub when you want the matching tools:
 
-- **Google**: Gmail and Calendar, for the Mail and Life members and the Today page.
-- **GitHub**: your open pull requests on the Today page.
+- **Google**: Gmail and Calendar, for the Mail and Life members and the Today tab of the Crew hub.
+- **GitHub**: your open pull requests on the Today tab.
 - **Slack**: mention the crew from a Slack channel.
 
 Credentials are kept in dsh's credential store, never in plugin files.
@@ -96,7 +100,7 @@ Credentials are kept in dsh's credential store, never in plugin files.
 1. Click **Chief of staff** in the Crew sidebar section (or the **Crew** tab on stock dsh).
 2. Ask for something that needs more than one skill:
    > Research the three best-rated open-source vector databases, compare them in a table, and draft an email to my team with a recommendation.
-3. Open the **Board** and **Handoffs** tabs to watch the Chief of staff split the work between Research and Mail.
+3. Open the **Crew** tab in the right panel and switch between **Board** and **Handoffs** to watch the Chief of staff split the work between Research and Mail.
 4. The finished draft appears as an approval card. Nothing is sent until you click **Send**.
 
 A member's own chat runs in that member's own directory, so you can start typing right away (see [Compatibility](#compatibility) for stock dsh). To work inside a project, open the member's menu, choose **New chat in…** and pick a workspace.
@@ -128,18 +132,18 @@ Crew installs as one bundle, [`crew-agents`](packages/crew-agents), which mounts
 | --- | --- |
 | [crew-agents](packages/crew-agents) | The **Crew** bundle: the shipped members and every crew page |
 | [crew-roster](packages/crew-roster) | Members stored on disk and registered as agent presets |
-| [crew-agents-ui](packages/crew-agents-ui) | The Crew sidebar section with faces and live status |
+| [crew-agents-ui](packages/crew-agents-ui) | The Crew hub, the right-panel Crew tab and the Crew sidebar section |
 | [crew-faces](packages/crew-faces) | SVG faces derived deterministically from each member's id |
 | [crew-connections](packages/crew-connections) | Google and GitHub sign-in, token refresh and the write guard |
-| [crew-improve](packages/crew-improve) | Lessons from your ratings and corrections, applied after you approve them |
+| [crew-improve](packages/crew-improve) | Memory notes, and lessons from your ratings and corrections, applied after you approve them |
 | [crew-slack](packages/crew-slack) | Slack mentions; every reply waits for approval |
-| [crew-kanban](packages/crew-kanban), [crew-kanban-ui](packages/crew-kanban-ui) | The **Board** tab |
-| [crew-handoff-ui](packages/crew-handoff-ui) | The **Handoffs** tab |
-| [crew-tool-map-ui](packages/crew-tool-map-ui) | The **Tools** tab |
+| [crew-kanban](packages/crew-kanban), [crew-kanban-ui](packages/crew-kanban-ui) | The **Board** view of the Crew tab |
+| [crew-handoff-ui](packages/crew-handoff-ui) | The **Handoffs** view of the Crew tab |
+| [crew-tool-map-ui](packages/crew-tool-map-ui) | The **Tools** view of the Crew tab |
 | [crew-chain-of-thought](packages/crew-chain-of-thought) | The chain-of-thought card in the chat |
-| [crew-workflows](packages/crew-workflows), [crew-workflows-ui](packages/crew-workflows-ui) | The **Workflows** page and its runner |
-| [crew-desktop](packages/crew-desktop), [crew-desktop-ui](packages/crew-desktop-ui) | The **Desktop** tab |
-| [crew-today](packages/crew-today), [crew-today-ui](packages/crew-today-ui) | The **Today** page |
+| [crew-workflows](packages/crew-workflows), [crew-workflows-ui](packages/crew-workflows-ui) | The **Workflows** hub tab and its runner |
+| [crew-desktop](packages/crew-desktop), [crew-desktop-ui](packages/crew-desktop-ui) | The **Desktop** view of the Crew tab |
+| [crew-today](packages/crew-today), [crew-today-ui](packages/crew-today-ui) | The **Today** hub tab |
 | [crew-stock-chart](packages/crew-stock-chart), [crew-stock-chart-ui](packages/crew-stock-chart-ui) | A stock chart tool and card over Yahoo Finance |
 
 Each package has its own README.

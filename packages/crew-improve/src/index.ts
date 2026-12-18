@@ -6,6 +6,7 @@
  * @module @deepseek-ai/dsh-crew-improve
  */
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Service, type Context } from '@deepseek-ai/cordis'
@@ -19,8 +20,10 @@ import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { deadline } from '@deepseek-ai/dsh-timeout'
 import type { CrewImproveResult, CrewImproveState, CrewLearning, CrewLesson, CrewProposal, CrewReflectionTrigger } from './types.ts'
 import { lessonKey, lessonsSection, memberOf, parseProposals, reflectionInput, reflectionSystem, transcriptOf, CREW_MEMBER } from './reflect.ts'
+import { editMemory, memoryFile, memorySection, MEMORY_LIMITS, type MemoryTarget } from './memory.ts'
 
 export { lessonKey, lessonsSection, memberOf, parseProposals, reflectionInput, reflectionSystem, transcriptOf, CREW_MEMBER, MAX_PROPOSALS } from './reflect.ts'
+export { editMemory, memoryFile, memorySection, notesOf, MEMORY_LIMITS, MEMORY_TOOL, type MemoryTarget } from './memory.ts'
 export type { CrewImproveResult, CrewImproveState, CrewLearning, CrewLesson, CrewProposal, CrewReflectionTrigger } from './types.ts'
 
 declare module '@deepseek-ai/cordis' {
@@ -177,6 +180,50 @@ export class CrewImprove extends TypertRemoteService {
    */
   section(member: string): string {
     return lessonsSection(this.lessons(member))
+  }
+
+  private memoryPath(target: MemoryTarget, member: string): string {
+    return join(this.config.homeDirectory, 'memory', memoryFile(target, member))
+  }
+
+  /** A memory file's content, or empty when it does not exist yet. */
+  private readMemory(target: MemoryTarget, member: string): string {
+    try {
+      return readFileSync(this.memoryPath(target, member), 'utf8')
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return ''
+      this.ctx.logger.warn(`crew-improve: memory unreadable: ${String(error)}`)
+      return ''
+    }
+  }
+
+  /**
+   * The memory section for one member, read fresh so edits the user makes by hand show up on the next turn.
+   * @param member - crew member id.
+   * @returns section text, empty when there are no notes.
+   */
+  memorySection(member: string): string {
+    return memorySection(this.readMemory('user', member), this.readMemory('own', member))
+  }
+
+  /**
+   * Add or remove one memory note. Edits are serialized with the other writes; a refused edit changes nothing.
+   * @param member - the member editing.
+   * @param target - the shared user file or the member's own file.
+   * @param action - add or remove.
+   * @param note - the note, or for remove a unique part of it.
+   * @returns undefined when saved, or why it was refused.
+   */
+  remember(member: string, target: MemoryTarget, action: 'add' | 'remove', note: string): Promise<string | undefined> {
+    if (!CREW_MEMBER.test(member)) return Promise.resolve(`${member} is not a crew member.`)
+    const result = this.writes.then(async () => {
+      const edit = editMemory(this.readMemory(target, member), action, note, MEMORY_LIMITS[target])
+      if ('error' in edit) return edit.error
+      await writeFileAtomic(this.memoryPath(target, member), edit.text, { mode: 0o600, dirMode: 0o700 })
+      return undefined
+    })
+    this.writes = result.then(() => undefined, () => undefined)
+    return result
   }
 
   private memberOf(session: Session): string | undefined {

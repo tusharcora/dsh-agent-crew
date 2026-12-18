@@ -1,4 +1,7 @@
-/** Browser half of the crew: roster, own chats, the sidebar section, the chat-header badge and the Crew tab with its learning list. */
+/**
+ * Browser half of the crew: roster, own chats, the sidebar section, the chat-header badge, the Crew hub page with its
+ * Members, Errands and Connections sections, and the right panel's Crew tab that hosts the views of the chat on screen.
+ */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
@@ -6,6 +9,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
@@ -23,9 +28,11 @@ import { memberChats } from '../roster.ts'
 import { RoutinesStore, routineRequest } from './routines.ts'
 import { errandsSource, startErrand } from './errands.ts'
 import { ErrandsPage, type ErrandsPageInjected } from './ErrandsPage.tsx'
-import { ErrandsIcon } from './ErrandsIcon.tsx'
 import type {} from '@deepseek-ai/dsh-goal/client'
-import { CrewTab, type CrewTabInjected } from './CrewTab.tsx'
+import { CrewHub, CrewHubIcon, type CrewHubInjected } from './CrewHub.tsx'
+import { CrewActivity, type CrewActivityInjected } from './CrewActivity.tsx'
+import { ConnectionsSection, MembersSection, type ConnectionsSectionInjected, type MembersSectionInjected } from './HubSections.tsx'
+import { CREW_HUB_ID, Selection, slotEntries } from './hub.ts'
 import { CrewSection, type CrewSectionInjected } from './CrewSection.tsx'
 import { CrewHeader, type CrewHeaderInjected } from './CrewHeader.tsx'
 import { ConnectionsStore, type CrewSecretRef } from './connections.ts'
@@ -34,6 +41,7 @@ import { en, zh, type CrewKey } from './locales.ts'
 
 export { crewRoster, type CrewMemberId, type CrewMemberState, type CrewStatus, type RosterEntry } from '../roster.ts'
 export { CrewRoster, type CrewActions, type RosterHost, type RosterView } from './crew-roster.ts'
+export { CREW_HUB_ID, type HubEntry } from './hub.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap { crew: CrewKey }
@@ -47,12 +55,12 @@ declare module '@deepseek-ai/cordis' {
 }
 
 /** Services the roster, its surfaces and the connections and learning Remotes read. */
-export const inject = ['locale', 'sessions', 'workspaces', 'uiSession', 'uiWorkspace', 'slots', 'sidebarRightTabs', 'crewFaces', 'remote']
+export const inject = ['locale', 'sessions', 'workspaces', 'uiSession', 'uiWorkspace', 'slots', 'sidebarRightTabs', 'crewFaces', 'remote', 'layout']
 
 /** Crew tab implementation identity and keyed Slot dispatch key. */
 export const CREW_TAB_ID = '@deepseek-ai/dsh-crew-agents-ui'
-/** Errands main-page key and sidebar entry id. */
-export const ERRANDS_PANEL_ID = '@deepseek-ai/dsh-crew-agents-ui/errands'
+/** Hub section ids this package registers; other crew packages register `overview` and `workflows`. */
+export const HUB_SECTIONS = { members: 'members', errands: 'errands', connections: 'connections' } as const
 
 /**
  * Run one Remote call, mapping a lost reply or a refusal to undefined.
@@ -173,12 +181,37 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     void routines.refresh()
     inner.effect(() => remote.$on('schedule/changed', () => { void routines.refresh() }), 'crew-agents-ui: routines')
     const Face = inner.crewFaces.Face
+    const hubSelection = new Selection()
+    const viewSelection = new Selection()
+    const openHub = (section?: string): void => {
+      if (section !== undefined) hubSelection.set(section)
+      inner.layout.selectPanel(CREW_HUB_ID as MainPanelId)
+    }
+    inner.slots.inject('main', () => inner.slots.register({
+      name: 'main', key: CREW_HUB_ID, locale: 'crew',
+      children: { 'crew.hub.section': { kind: 'list', scope: 'root' } },
+      inject: (): CrewHubInjected => ({
+        hooks: { sections: slotEntries(inner.slots, 'crew.hub.section'), selected: hubSelection.source, members: roster.members },
+        Face, select: (id) => { hubSelection.set(id) },
+      }),
+    }, CrewHub))
+    inner.slots.inject('sidebar.panellist', () => inner.slots.register({
+      name: 'sidebar.panellist', id: CREW_HUB_ID, order: 5, locale: 'crew', label: () => t('hub.title'),
+    }, CrewHubIcon))
     inner.slots.inject('sidebar.right.pane.tab', () => inner.slots.register({
       name: 'sidebar.right.pane.tab', key: CREW_TAB_ID, locale: 'crew',
-      inject: (): CrewTabInjected => ({
+      children: { 'crew.activity.view': { kind: 'list', scope: 'session' } },
+      inject: (): CrewActivityInjected => ({
+        hooks: { views: slotEntries(inner.slots, 'crew.activity.view'), selected: viewSelection.source, members: roster.members },
+        Face, select: (id) => { viewSelection.set(id) }, openChat: id => roster.openHome(id), openHub: () => { openHub() },
+      }),
+    }, CrewActivity))
+    inner.slots.inject('crew.hub.section', () => inner.slots.register({
+      name: 'crew.hub.section', id: HUB_SECTIONS.members, order: 10, locale: 'crew', label: () => t('hub.members'),
+      inject: (): MembersSectionInjected => ({
         hooks: {
           members: roster.members, roster: roster.roster, editRequest: roster.editRequest,
-          connections: store.source, learning: learning.source, routines: routines.source,
+          routines: routines.source, learning: learning.source,
         },
         Face, clearEditRequest: () => { roster.requestEdit(undefined) },
         openChat: id => roster.openHome(id), saveMember: member => roster.save(member), removeMember: id => roster.remove(id),
@@ -189,6 +222,13 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
             ? undefined : t('routine.saveFailed')
         },
         removeRoutine: async id => await routines.remove(id) ? undefined : t('routine.deleteFailed'),
+        nameOf: id => roster.name(id), refreshLearning: () => learning.refresh(), decide: (decision, id) => learning.decide(decision, id),
+      }),
+    }, MembersSection))
+    inner.slots.inject('crew.hub.section', () => inner.slots.register({
+      name: 'crew.hub.section', id: HUB_SECTIONS.connections, order: 40, locale: 'crew', label: () => t('hub.connections'),
+      inject: (): ConnectionsSectionInjected => ({
+        hooks: { connections: store.source },
         nameOf: id => roster.name(id),
         slackStatus: () => settle(() => remote.crewSlack.status()),
         slackReconnect: async () => { await settle(() => remote.crewSlack.reconnect()) },
@@ -196,12 +236,11 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
           const result = await settle(() => remote.crewSlack.decide(id, action, text))
           return result === undefined ? t('edit.unreachable') : result.ok ? undefined : result.message
         },
-        refreshLearning: () => learning.refresh(), decide: (decision, id) => learning.decide(decision, id),
         refresh: () => store.refresh(), save: (ref, value) => store.save(ref, value), remove: ref => store.remove(ref),
         connectGoogle: () => store.connectGoogle(), disconnectGoogle: () => store.disconnectGoogle(),
         openUrl: (url) => { window.open(url, '_blank', 'noopener') },
       }),
-    }, CrewTab))
+    }, ConnectionsSection))
     inner.slots.inject('sidebar.sections', () => {
       ownChats = true
       const off = inner.slots.register({
@@ -211,8 +250,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
           openChat: id => roster.openChat(id), startInWorkspace: (id, workspaceId) => { roster.startInWorkspace(id, workspaceId) },
           edit: (id) => {
             roster.requestEdit(id)
-            // Optional: without the right panel the request waits until the Crew tab opens.
-            inner.get('sidebarRight')?.openTab('crew')
+            openHub(HUB_SECTIONS.members)
           },
         }),
       }, CrewSection)
@@ -273,10 +311,9 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
         return ok ? undefined : t('errand.actFailed')
       },
     })
-    inner.slots.inject('main', () => inner.slots.register({ name: 'main', key: ERRANDS_PANEL_ID, locale: 'crew', inject: errandsInjected }, ErrandsPage))
-    inner.slots.inject('sidebar.panellist', () => inner.slots.register({
-      name: 'sidebar.panellist', id: ERRANDS_PANEL_ID, order: 6, locale: 'crew', label: () => t('errand.panel'),
-    }, ErrandsIcon))
+    inner.slots.inject('crew.hub.section', () => inner.slots.register({
+      name: 'crew.hub.section', id: HUB_SECTIONS.errands, order: 20, locale: 'crew', label: () => t('hub.errands'), inject: errandsInjected,
+    }, ErrandsPage))
     inner.slots.inject('conversation.session.header.actions', () => inner.slots.register({
       name: 'conversation.session.header.actions', id: 'crew-member', order: -20, locale: 'crew',
       inject: (): CrewHeaderInjected => ({ hooks: { members: roster.members }, Face }),

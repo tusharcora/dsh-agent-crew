@@ -1,6 +1,6 @@
 /** Add or edit one crew member: name, role, instructions, face, abilities and connections; remove after a confirmation. */
 import { useId, useState, type ComponentType } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, SegmentedControl, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { CrewFaceProps } from '@deepseek-ai/dsh-crew-faces/client'
 import type { ConnectionChoice, CrewMember, FileAccess, MemberBody } from '@deepseek-ai/dsh-crew-roster/types'
@@ -8,6 +8,9 @@ import type {} from './index.ts'
 import { RoutinesSection } from './RoutinesSection.tsx'
 import type { Routine, RoutineDraft } from './routines.ts'
 import css from './MemberEditor.module.css'
+
+/** The Input primitive's layout class; CSS-module lookups are typed `string | undefined`. */
+const CONTROL = css.control ?? ''
 
 const BODIES: readonly MemberBody[] = ['orb', 'block', 'drop', 'bean']
 const FILES: readonly FileAccess[] = ['none', 'read', 'write']
@@ -82,16 +85,17 @@ export function MemberEditor(props: MemberEditorProps) {
       <form className={css.editor} aria-label={isNew ? t('edit.addTitle') : t('edit.title', { name: title })}
         onSubmit={(event) => { event.preventDefault(); void onSave() }}>
         <div className={css.head}>
-          <Face agentId={draft.id === '' ? 'crew-new' : draft.id} design={draft.face} size={40} />
+          <Button size="sm" variant="ghost" type="button" onClick={close}>{t('edit.back')}</Button>
+          <Face agentId={draft.id === '' ? 'crew-new' : draft.id} design={draft.face} size={44} />
           <h3 className={css.title}>{isNew ? t('edit.addTitle') : t('edit.title', { name: title })}</h3>
         </div>
         <label className={css.field}>{t('edit.name')}
-          <input className={css.input} value={draft.name} maxLength={40} required
+          <Input className={CONTROL} value={draft.name} maxLength={40} required
             onChange={(event) => { edit({ name: event.target.value }) }} />
         </label>
         <div className={css.field}>
           <label className={css.field}>{t('edit.description')}
-            <input className={css.input} value={draft.description} maxLength={200} aria-describedby={`${base}-description`}
+            <Input className={CONTROL} value={draft.description} maxLength={200} aria-describedby={`${base}-description`}
               onChange={(event) => { edit({ description: event.target.value }) }} />
           </label>
           <span id={`${base}-description`} className={css.hint}>{t('edit.descriptionHint')}</span>
@@ -129,7 +133,7 @@ export function MemberEditor(props: MemberEditorProps) {
         </fieldset>
         <div className={css.field}>
           <label className={css.field}>{t('edit.budget')}
-            <input className={css.input} type="number" min={0} max={1000} step={1} inputMode="numeric" value={draft.maxToolCalls ?? 0}
+            <Input className={CONTROL} type="number" min={0} max={1000} step={1} inputMode="numeric" value={draft.maxToolCalls ?? 0}
               aria-describedby={`${base}-budget`}
               onChange={(event) => {
                 const { maxToolCalls: _previous, ...rest } = draft
@@ -159,45 +163,42 @@ export function MemberEditor(props: MemberEditorProps) {
         {draft.lead !== true && <>
           <fieldset className={css.group}>
             <legend className={css.legend}>{t('edit.abilities')}</legend>
-            <label className={css.field}>{t('edit.files')}
-              <select className={css.input} value={draft.abilities.files}
-                onChange={(event) => { abilities({ files: FILES.find(value => value === event.target.value) ?? 'none' }) }}>
-                {FILES.map(value => <option key={value} value={value}>{t(`edit.files.${value}`)}</option>)}
-              </select>
-            </label>
-            <label className={css.check}>
-              <input type="checkbox" checked={draft.abilities.shell} onChange={(event) => { abilities({ shell: event.target.checked }) }} />
-              {t('edit.shell')}
-            </label>
-            <label className={css.check}>
-              <input type="checkbox" checked={draft.abilities.web} onChange={(event) => { abilities({ web: event.target.checked }) }} />
-              {t('edit.web')}
-            </label>
-            <label className={css.check}>
-              <input type="checkbox" checked={draft.abilities.schedule} onChange={(event) => { abilities({ schedule: event.target.checked }) }} />
-              {t('edit.schedule')}
-            </label>
+            <div className={css.field}>
+              <span id={`${base}-files`}>{t('edit.files')}</span>
+              <SegmentedControl id={`${base}-files-control`} label={t('edit.files')} value={draft.abilities.files}
+                options={FILES.map(value => ({ value, label: t(`edit.files.${value}`) }))}
+                onChange={(files) => { abilities({ files }) }} />
+            </div>
+            {(['shell', 'web', 'schedule'] as const).map(key => (
+              <div key={key} className={css.toggle}>
+                <span>{t(`edit.${key}`)}</span>
+                <Switch label={t(`edit.${key}`)} checked={draft.abilities[key]} onChange={(next) => { abilities({ [key]: next }) }} />
+              </div>
+            ))}
           </fieldset>
           <fieldset className={css.group}>
             <legend className={css.legend}>{t('edit.connections')}</legend>
-            {connections.map(choice => (
-              <label key={choice.id} className={css.check}>
-                <input type="checkbox" checked={draft.connections.includes(choice.id)} disabled={!choice.available}
-                  onChange={(event) => {
-                    const others = draft.connections.filter(id => id !== choice.id)
-                    edit({ connections: event.target.checked ? [...others, choice.id] : others })
-                  }} />
-                {choice.available ? choice.label : t('edit.connectionOff', { name: choice.label })}
-              </label>
-            ))}
+            {connections.map((choice) => {
+              const label = choice.available ? choice.label : t('edit.connectionOff', { name: choice.label })
+              return (
+                <div key={choice.id} className={css.toggle} data-disabled={!choice.available}>
+                  <span>{label}</span>
+                  <Switch label={label} checked={draft.connections.includes(choice.id)} disabled={!choice.available}
+                    onChange={(next) => {
+                      const others = draft.connections.filter(id => id !== choice.id)
+                      edit({ connections: next ? [...others, choice.id] : others })
+                    }} />
+                </div>
+              )
+            })}
           </fieldset>
         </>}
         <div className={css.actions}>
-          <Button size="sm" variant="primary" type="submit" disabled={busy}>{isNew ? t('edit.add') : t('edit.save')}</Button>
-          <Button size="sm" variant="outline" type="button" onClick={close}>{t('edit.cancel')}</Button>
-          <span className={css.grow} />
           {!isNew && draft.lead !== true && !confirming
           && <Button size="sm" variant="ghost" type="button" onClick={() => { setConfirming(true) }}>{t('edit.remove')}</Button>}
+          <span className={css.grow} />
+          <Button size="sm" variant="outline" type="button" onClick={close}>{t('edit.cancel')}</Button>
+          <Button size="sm" variant="primary" type="submit" disabled={busy}>{isNew ? t('edit.add') : t('edit.save')}</Button>
         </div>
         {confirming && (
           <div className={css.confirm} role="group" aria-label={t('edit.removeAsk', { name: title })}>

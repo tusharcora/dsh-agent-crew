@@ -43,6 +43,9 @@
     },
     {
       "path": "../../client/ui-session"
+    },
+    {
+      "path": "../crew-agents-ui"
     }
   ]
 }
