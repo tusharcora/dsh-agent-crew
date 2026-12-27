@@ -24,7 +24,7 @@ import improveRemote from '@deepseek-ai/dsh-crew-improve/remote'
 import rosterRemote from '@deepseek-ai/dsh-crew-roster/remote'
 import slackRemote from '@deepseek-ai/dsh-crew-slack/remote'
 import { CrewRoster, latestWorkspace } from './crew-roster.ts'
-import { memberChats } from '../roster.ts'
+import { memberChats, type CrewMemberId } from '../roster.ts'
 import { RoutinesStore, routineRequest } from './routines.ts'
 import { errandsSource, startErrand } from './errands.ts'
 import { ErrandsPage, type ErrandsPageInjected } from './ErrandsPage.tsx'
@@ -35,6 +35,7 @@ import { ConnectionsSection, MembersSection, type ConnectionsSectionInjected, ty
 import { CREW_HUB_ID, Selection, slotEntries } from './hub.ts'
 import { CrewSection, type CrewSectionInjected } from './CrewSection.tsx'
 import { CrewHeader, type CrewHeaderInjected } from './CrewHeader.tsx'
+import { ChatsView, type ChatsViewInjected } from './ChatsView.tsx'
 import { ConnectionsStore, type CrewSecretRef } from './connections.ts'
 import { LearningStore } from './learning.ts'
 import { en, zh, type CrewKey } from './locales.ts'
@@ -59,6 +60,8 @@ export const inject = ['locale', 'sessions', 'workspaces', 'uiSession', 'uiWorks
 
 /** Crew tab implementation identity and keyed Slot dispatch key. */
 export const CREW_TAB_ID = '@deepseek-ai/dsh-crew-agents-ui'
+/** The "Chats" conversation view. */
+export const CHATS_VIEW_ID = 'crew-chats'
 /** Hub section ids this package registers; other crew packages register `overview` and `workflows`. */
 export const HUB_SECTIONS = { members: 'members', errands: 'errands', connections: 'connections' } as const
 
@@ -314,6 +317,29 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     inner.slots.inject('crew.hub.section', () => inner.slots.register({
       name: 'crew.hub.section', id: HUB_SECTIONS.errands, order: 20, locale: 'crew', label: () => t('hub.errands'), inject: errandsInjected,
     }, ErrandsPage))
+    // A new chat opens first, then gets the first message once its binding exists.
+    const startChat = async (id: CrewMemberId, text: string): Promise<boolean> => {
+      const created = await roster.openNew(id)
+      if (created === undefined) return false
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const session = inner.sessions.binding(created)?.session
+        if (session !== undefined) {
+          const result = await session.prompt([{ type: 'text', text }], 'queue').catch(() => undefined)
+          return result?.ok === true
+        }
+        await new Promise(resolve => setTimeout(resolve, 100))
+      }
+      return false
+    }
+    // A "Chats" tab beside Chat: pick a member, start a new chat with them, and reopen their earlier chats.
+    inner.slots.inject('conversation.view', () => inner.slots.register({
+      name: 'conversation.view', id: CHATS_VIEW_ID, order: 5, locale: 'crew', label: () => t('chats.tab'),
+      inject: (): ChatsViewInjected => ({
+        hooks: { members: roster.members, sessions: inner.sessions.list }, Face,
+        startChat: (id, text) => startChat(id, text),
+        openSession: (sessionId) => { inner.uiWorkspace.openSession(sessionId) },
+      }),
+    }, ChatsView))
     inner.slots.inject('conversation.session.header.actions', () => inner.slots.register({
       name: 'conversation.session.header.actions', id: 'crew-member', order: -20, locale: 'crew',
       inject: (): CrewHeaderInjected => ({ hooks: { members: roster.members }, Face }),
