@@ -33,6 +33,14 @@ export const Config: z<Config> = z.object({
 })
 
 /**
+ * Mark text for every provider: dsh-oh-my-claude passes `<preset-instructions>` blocks on to Claude Code, which otherwise
+ * never sees dsh's system prompt. Empty text stays empty, so the section is dropped.
+ * @param text - the section text.
+ * @returns the marked text.
+ */
+export const forEveryProvider = (text: string): string => text === '' ? '' : `<preset-instructions>\n${text}\n</preset-instructions>`
+
+/**
  * Add the member's lessons and memory to its system prompt, and give it the memory tool.
  * @param ctx - the crew preset scope.
  * @param config - the member whose lessons to read.
@@ -42,13 +50,13 @@ export function apply(ctx: Context, config: Config): void {
     name: 'crew-lessons',
     order: LESSONS_ORDER,
     interpolate: false,
-    text: () => ctx.crewImprove.section(config.member),
+    text: () => forEveryProvider(ctx.crewImprove.section(config.member)),
   }), 'crew-lessons')
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'crew-memory',
     order: MEMORY_ORDER,
     interpolate: false,
-    text: () => ctx.crewImprove.memorySection(config.member),
+    text: () => forEveryProvider(ctx.crewImprove.memorySection(config.member)),
   }), 'crew-memory')
   ctx.effect(() => ctx.tools.register(defineTool({
     name: MEMORY_TOOL,

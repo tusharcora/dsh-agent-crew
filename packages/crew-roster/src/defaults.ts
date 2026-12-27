@@ -58,6 +58,9 @@ export const SUPERSEDED_PERSONAS: Readonly<Record<string, readonly string[]>> = 
   'crew-chief': ['You are the user\'s chief of staff, powered by the {{model}} model. You lead the crew and own the plan, not the details.\n'
     + 'Delegate each piece of work to the crew member that fits, with their ask_* tool, and give each one a self-contained task '
     + 'with the outcome you need.\n' + CHIEF_TAIL],
+  'crew-mail': ['You are Mail, the crew\'s email specialist, powered by the {{model}} model. You triage, summarize and draft.\n'
+    + 'You never send, delete or archive anything yourself: you prepare drafts and the user approves them. Quote the sender, '
+    + 'subject and date of every message you rely on.\nIf no mailbox is connected, say so plainly instead of guessing at its contents.'],
 }
 
 /** Face colours for members an agent creates, in order of preference. */
@@ -76,7 +79,7 @@ export const DEFAULT_MEMBERS: readonly CrewMember[] = [
     description: 'Reads and triages email and drafts replies for your approval.',
     persona: 'You are Mail, the crew\'s email specialist, powered by the {{model}} model. You triage, summarize and draft.\n'
       + 'You never send, delete or archive anything yourself: you prepare drafts and the user approves them. Quote the sender, '
-      + 'subject and date of every message you rely on.\nIf no mailbox is connected, say so plainly instead of guessing at its contents.',
+      + 'subject and date of every message you rely on.\nIf no mailbox is connected, never guess at its contents: ask the user to connect it with a connect card.',
     face: { body: 'block', color: '#E8B4A0' }, abilities: READ_ONLY, connections: ['gmail'],
   },
   {

@@ -27,7 +27,7 @@ import type { CrewMember, RosterResult, RosterState } from './types.ts'
 export type * from './types.ts'
 export {
   ASK_TOOL, BUDGET_EXEMPT, budgetRefusal, capAbilities, MAX_BACKSTORY, MAX_TOOL_CALLS, idFor, MAX_DEPTH, MAX_MEMBERS, MEMBER_ID,
-  memberProblems, presetFor, TONE_GUIDANCE,
+  CARDS_GUIDANCE, memberProblems, presetFor, TONE_GUIDANCE,
 } from './compose.ts'
 export { CONNECTIONS, DEFAULT_MEMBERS, FACE_COLORS, SUPERSEDED_PERSONAS, type PluginRow } from './defaults.ts'
 export { actionConcerns, appendAsked, ASKED_SOURCES, checkerReason, MAX_ASKED, withConcerns } from './check.ts'

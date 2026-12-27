@@ -185,6 +185,8 @@ describe('lessons row', () => {
     expect(await tools[0]!.execute({ action: 'add', target: 'own', note: 'Label newsletters, never archive them.' })).toEqual({})
     expect(await readFile(join(home, 'memory', 'USER.md'), 'utf8')).toBe('- Prefers replies under 100 words.\n')
     expect(text(1)).toContain('## About the user (shared with the crew)\n- Prefers replies under 100 words.\n## Your own notes\n- Label newsletters')
+    // Marked so dsh-oh-my-claude passes it on to Claude Code.
+    expect(text(1)).toMatch(/^<preset-instructions>\n[\s\S]*\n<\/preset-instructions>$/)
     // Another member sees the shared notes but not crew-mail's own.
     expect(ctx.crewImprove.memorySection('crew-code')).toContain('Prefers replies')
     expect(ctx.crewImprove.memorySection('crew-code')).not.toContain('newsletters')
