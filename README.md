@@ -30,6 +30,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | --- | --- |
 | **Crew hub** | One **Crew** page in the sidebar with tabs for Today, Members, Errands, Workflows and Connections. |
 | **Crew tab** | One tab in the right panel: every member with a face and live status (*idle*, *working* or *needs you*), and a switcher for this chat's Board, Handoffs, Tools and Desktop. |
+| **Chats tab** | Next to Chat in every conversation: pick a member, start a new chat with your first message, and reopen earlier chats from the list below. |
 | **Crew sidebar** | Every member with a face and live status. One click opens that member's own chat. |
 | **Board** | The session's team tasks in four columns. Drag cards yourself or let the lead move them. |
 | **Handoffs** | Which agent got which task, with live state per lane. |
@@ -39,6 +40,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | **Today** | Pending approvals, crew status, a digest, this week's calendar and your open pull requests. |
 | **Desktop** | The latest screen a computer-use agent saw, with **Pause** and **Take over**. |
 | **Slack** | Mention the crew in Slack. Each member answers in its own dsh session, and every reply waits for approval. |
+| **Results as cards** | Ask for something to be done, such as finding shoes or a mail rundown, and members show options, digests and "connect this account" prompts as cards you can click. Needs the [dsh-genui](https://github.com/lhuans/dsh-genui) plugin. Buttons only continue the chat; nothing is bought or sent. |
 | **Memory** | Members keep short notes across chats with `crew_memory`: facts about you, shared by the whole crew, and each member's own notes. |
 | **Roster** | Add, edit and remove members. Each is stored on disk and registered as a dsh agent preset. |
 | **Preset gallery** | Add ready-made members in one click: Analyst, Writer, Editor, Fact-checker, Devil's advocate, Tutor, Markets and Product manager. Adjust any of them before saving; the Chief of staff can call them once added. |
@@ -147,6 +149,8 @@ Crew installs as one bundle, [`crew-agents`](packages/crew-agents), which mounts
 | [crew-stock-chart](packages/crew-stock-chart), [crew-stock-chart-ui](packages/crew-stock-chart-ui) | A stock chart tool and card over Yahoo Finance |
 
 Each package has its own README.
+
+The experimental [trading desk](trading) is source only: it is not part of the bundle or the npm release.
 
 ## Develop from source
 
