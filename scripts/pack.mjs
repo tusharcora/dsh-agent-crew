@@ -108,8 +108,20 @@ function rewriteTree(directory) {
   }
 }
 
+/**
+ * The crew packages to publish. A private one, such as the trading desk, depends on packages npm does not have.
+ * @param {string} source - the dsh checkout's `packages/experimental`.
+ * @returns {string[]} package directory names.
+ */
+export function publishable(source) {
+  return readdirSync(source).filter((name) => {
+    const manifest = join(source, name, 'package.json')
+    return name.startsWith('crew-') && existsSync(manifest) && JSON.parse(readFileSync(manifest, 'utf8')).private !== true
+  })
+}
+
 function stage(source, out) {
-  const directories = readdirSync(source).filter(name => name.startsWith('crew-') && existsSync(join(source, name, 'package.json')))
+  const directories = publishable(source)
   if (directories.length === 0) throw new Error(`no crew-* packages under ${source}`)
   const staged = []
   for (const directory of directories) {

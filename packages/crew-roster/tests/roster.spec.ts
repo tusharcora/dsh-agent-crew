@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import type { PresetDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
 import { afterEach, describe, expect, it } from 'vitest'
-import CrewRoster, { capAbilities, DEFAULT_MEMBERS, idFor, memberProblems, migrate, presetFor, SUPERSEDED_PERSONAS, workspaceSummary, type CrewMember } from '../src/index.ts'
+import CrewRoster, { capAbilities, CARDS_GUIDANCE, DEFAULT_MEMBERS, idFor, memberProblems, migrate, presetFor, SUPERSEDED_PERSONAS, workspaceSummary, type CrewMember } from '../src/index.ts'
 
 const helper: CrewMember = {
   id: 'crew-helper', name: 'Helper', description: 'Answers quick questions.', persona: 'You are Helper.', order: 30,
@@ -56,6 +56,13 @@ describe('presetFor', () => {
     expect(prefix).toContain('- crew-helper (Helper): Answers quick questions.')
     expect(prefix).toContain('- crew-chief (Chief of staff):')
     expect(prefix).not.toContain('- crew-mail (')
+    expect(prefix).toMatch(/^<preset-instructions>\n[\s\S]*\n<\/preset-instructions>\n$/)
+    // Every member acts on requests and shows choices, digests and missing connections as cards.
+    for (const member of crew) {
+      const text = String((presetFor(member, crew).plugins[0]?.config as Record<string, unknown>)['prefix'])
+      expect(text, member.id).toContain(CARDS_GUIDANCE)
+    }
+    expect(CARDS_GUIDANCE).toContain('https://claude.ai/settings/connectors')
   })
 
   it('tells web members to check live sources, X included, and the lead to run Heavy mode', () => {
@@ -143,6 +150,9 @@ describe('capAbilities and migrate', () => {
     const chief = DEFAULT_MEMBERS[0]!
     const old = { ...chief, persona: SUPERSEDED_PERSONAS['crew-chief']![0]! }
     expect(migrate([old])[0]?.persona).toBe(chief.persona)
+    const mail = DEFAULT_MEMBERS.find(member => member.id === 'crew-mail')!
+    expect(migrate([{ ...mail, persona: SUPERSEDED_PERSONAS['crew-mail']![0]! }])[0]?.persona).toBe(mail.persona)
+    expect(mail.persona).toContain('connect card')
     const edited = [{ ...chief, persona: 'Mine.' }]
     const all = DEFAULT_MEMBERS.map(member => member.id)
     expect(migrate(edited, all)).toBe(edited)

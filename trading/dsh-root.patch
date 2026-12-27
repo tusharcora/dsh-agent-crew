@@ -1,0 +1,70 @@
+diff --git a/packages/client/tsdown.client.ts b/packages/client/tsdown.client.ts
+index 8895b1dce9..edb177aad1 100644
+--- a/packages/client/tsdown.client.ts
++++ b/packages/client/tsdown.client.ts
+@@ -82,7 +82,7 @@ function styleInjectionModule(
+  * Everything else under @deepseek-ai/* is either a module-table entry
+  * (external) or a leak the purity gate rejects.
+  */
+-export const INLINE_SAFE = /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|official-bundles|deque|output-retention|typert-protocol|util-crypto|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-manager\/registry$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-spill-policy\/notice$)/
++export const INLINE_SAFE = /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|official-bundles|deque|output-retention|typert-protocol|util-crypto|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-experimental-trading$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-manager\/registry$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-spill-policy\/notice$)/
+ 
+ /**
+  * Vendored framework libraries: rescoped into @deepseek-ai, so the gate below
+diff --git a/tsconfig.base.json b/tsconfig.base.json
+index bbe34cf7a0..ece85fae1f 100644
+--- a/tsconfig.base.json
++++ b/tsconfig.base.json
+@@ -426,6 +426,22 @@
+       "@deepseek-ai/dsh-experimental-forge-bundle": ["./packages/experimental/forge-bundle/src/index.ts"],
+       "@deepseek-ai/dsh-experimental-forge-session/types": ["./packages/experimental/forge-session/src/types.ts"],
+       "@deepseek-ai/dsh-experimental-client-ui-forge": ["./packages/experimental/client-ui-forge/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-trading": ["./packages/experimental/trading/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-trading/types": ["./packages/experimental/trading/src/types.ts"],
++      "@deepseek-ai/dsh-experimental-trading-alpaca": ["./packages/experimental/trading-alpaca/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-trading-venue": ["./packages/experimental/trading-venue/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-trading-gateway": ["./packages/experimental/trading-gateway/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-trading-gateway/types": ["./packages/experimental/trading-gateway/src/types.ts"],
++      "@deepseek-ai/dsh-experimental-tool-trading": ["./packages/experimental/tool-trading/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-tool-trading/tools": ["./packages/experimental/tool-trading/src/tools.ts"],
++      "@deepseek-ai/dsh-experimental-tool-trading/command": ["./packages/experimental/tool-trading/src/command.ts"],
++      "@deepseek-ai/dsh-experimental-tool-trading/prompt": ["./packages/experimental/tool-trading/src/prompt.ts"],
++      "@deepseek-ai/dsh-experimental-tool-trading/records": ["./packages/experimental/tool-trading/src/records.ts"],
++      "@deepseek-ai/dsh-experimental-tool-trading/types": ["./packages/experimental/tool-trading/src/types.ts"],
++      "@deepseek-ai/dsh-experimental-bundle-trading": ["./packages/experimental/bundle-trading/src/index.ts"],
++      "@deepseek-ai/dsh-crew-trading": ["./packages/experimental/crew-trading/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-client-ui-trading": ["./packages/experimental/client-ui-trading/src/index.ts"],
++      "@deepseek-ai/dsh-experimental-client-ui-trading/client": ["./packages/experimental/client-ui-trading/src/client/index.ts"],
+       "@deepseek-ai/dsh-experimental-client-ui-forge/types": ["./packages/experimental/client-ui-forge/src/types.ts"],
+       "@deepseek-ai/dsh-experimental-client-ui-forge/client": ["./packages/experimental/client-ui-forge/src/client/index.ts"],
+       "@deepseek-ai/dsh-experimental-webworker-runtime": ["./packages/experimental/webworker-runtime/src"],
+diff --git a/tsconfig.client.json b/tsconfig.client.json
+index 3e1ebec2fd..67e5b8ebed 100644
+--- a/tsconfig.client.json
++++ b/tsconfig.client.json
+@@ -103,6 +103,7 @@
+     { "path": "./packages/experimental/liveshare/tsconfig.client.json" },
+     { "path": "./packages/experimental/session-inspector" },
+     { "path": "./packages/experimental/client-ui-forge/tsconfig.client.json" },
++    { "path": "./packages/experimental/client-ui-trading" },
+     { "path": "./packages/client/hmr" },
+     { "path": "./packages/client/connection/tsconfig.client.json" },
+     { "path": "./packages/client/file-upload/tsconfig.client.json" },
+diff --git a/tsconfig.host.json b/tsconfig.host.json
+index 8ed6380c22..3958b4d7e7 100644
+--- a/tsconfig.host.json
++++ b/tsconfig.host.json
+@@ -424,6 +424,13 @@
+     { "path": "./packages/experimental/forge" },
+     { "path": "./packages/experimental/forge-github" },
+     { "path": "./packages/experimental/forge-session" },
++    { "path": "./packages/experimental/trading" },
++    { "path": "./packages/experimental/trading-alpaca" },
++    { "path": "./packages/experimental/trading-venue" },
++    { "path": "./packages/experimental/trading-gateway" },
++    { "path": "./packages/experimental/tool-trading" },
++    { "path": "./packages/experimental/bundle-trading" },
++    { "path": "./packages/experimental/crew-trading" },
+     { "path": "./packages/experimental/forge-bundle" },
+     { "path": "./packages/experimental/client-ui-forge/tsconfig.host.json" },
+     { "path": "./packages/session/tool-working-directory" },

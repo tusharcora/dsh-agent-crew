@@ -1,0 +1,26 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-state-warn-primary);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  font: var(--dsw-font-s-14);
+  overflow-wrap: anywhere;
+}
+
+.card p { margin: 0; }
+.head { display: flex; align-items: center; gap: 8px; }
+.head h3 { margin: 0; flex: 1 1 auto; font: var(--dsw-font-base-strong-16); }
+.order { font: var(--dsw-font-markdown-code); }
+.reason { white-space: pre-wrap; }
+.figures { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; font-variant-numeric: tabular-nums; }
+.figures dt { font: var(--dsw-font-xxs-12); color: var(--dsw-alias-label-tertiary); }
+.figures dd { margin: 0; }
+.checks { margin: 0; padding-left: 18px; font: var(--dsw-font-xs-13); }
+.pass { color: var(--dsw-alias-state-success-primary); }
+.fail { color: var(--dsw-alias-state-error-primary); }
+.warn { color: var(--dsw-alias-state-warn-primary); }
+.muted { color: var(--dsw-alias-label-tertiary); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }

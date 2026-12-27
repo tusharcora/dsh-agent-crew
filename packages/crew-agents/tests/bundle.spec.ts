@@ -50,6 +50,8 @@ it('inserts every crew package in one layer, the stock chart before the Today pa
     { id: 'crew-tool-map-ui', name: '@deepseek-ai/dsh-crew-tool-map-ui' },
     { id: 'crew-workflows', name: '@deepseek-ai/dsh-crew-workflows' },
     { id: 'crew-workflows-ui', name: '@deepseek-ai/dsh-crew-workflows-ui' },
+    { id: 'crew-cards', name: '@deepseek-ai/dsh-crew-cards' },
+    { id: 'crew-cards-ui', name: '@deepseek-ai/dsh-crew-cards-ui' },
     { id: 'crew-stock-chart', name: '@deepseek-ai/dsh-crew-stock-chart' },
     { id: 'crew-stock-chart-ui', name: '@deepseek-ai/dsh-crew-stock-chart-ui' },
     { id: 'crew-desktop', name: '@deepseek-ai/dsh-crew-desktop' },

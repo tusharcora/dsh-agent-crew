@@ -232,6 +232,17 @@ export class CrewRoster {
     return this.members.getSnapshot().find(member => member.id === id)?.home ?? await this.actions.createChat(id)
   }
 
+  /**
+   * Create a new chat with the member and open it, whatever chats it already has.
+   * @param id - member id.
+   * @returns the new chat, or undefined when it could not be created.
+   */
+  async openNew(id: CrewMemberId): Promise<SessionId | undefined> {
+    const created = await this.actions.createChat(id)
+    if (created !== undefined) this.actions.openSession(created)
+    return created
+  }
+
   private async openOrCreate(id: CrewMemberId, existing: SessionId | undefined): Promise<boolean> {
     if (existing !== undefined) {
       this.actions.openSession(existing)

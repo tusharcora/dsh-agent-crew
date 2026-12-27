@@ -30,6 +30,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | --- | --- |
 | **Crew hub** | One **Crew** page in the sidebar with tabs for Today, Members, Errands, Workflows and Connections. |
 | **Crew tab** | One tab in the right panel: every member with a face and live status (*idle*, *working* or *needs you*), and a switcher for this chat's Board, Handoffs, Tools and Desktop. |
+| **Chats tab** | Next to Chat in every conversation: pick a member, start a new chat with your first message, and reopen earlier chats from the list below. |
 | **Crew sidebar** | Every member with a face and live status. One click opens that member's own chat. |
 | **Board** | The session's team tasks in four columns. Drag cards yourself or let the lead move them. |
 | **Handoffs** | Which agent got which task, with live state per lane. |
@@ -39,6 +40,7 @@ Most agent setups give you one agent holding every tool. Crew gives you a team.
 | **Today** | Pending approvals, crew status, a digest, this week's calendar and your open pull requests. |
 | **Desktop** | The latest screen a computer-use agent saw, with **Pause** and **Take over**. |
 | **Slack** | Mention the crew in Slack. Each member answers in its own dsh session, and every reply waits for approval. |
+| **Results as cards** | Ask for something to be done, such as finding shoes or a mail rundown, and members show product options, digests, forms, charts and "connect this account" prompts as finished cards beneath the answer, in light and dark. Buttons only continue the chat; nothing is bought or sent. |
 | **Memory** | Members keep short notes across chats with `crew_memory`: facts about you, shared by the whole crew, and each member's own notes. |
 | **Roster** | Add, edit and remove members. Each is stored on disk and registered as a dsh agent preset. |
 | **Preset gallery** | Add ready-made members in one click: Analyst, Writer, Editor, Fact-checker, Devil's advocate, Tutor, Markets and Product manager. Adjust any of them before saving; the Chief of staff can call them once added. |
@@ -144,9 +146,12 @@ Crew installs as one bundle, [`crew-agents`](packages/crew-agents), which mounts
 | [crew-workflows](packages/crew-workflows), [crew-workflows-ui](packages/crew-workflows-ui) | The **Workflows** hub tab and its runner |
 | [crew-desktop](packages/crew-desktop), [crew-desktop-ui](packages/crew-desktop-ui) | The **Desktop** view of the Crew tab |
 | [crew-today](packages/crew-today), [crew-today-ui](packages/crew-today-ui) | The **Today** hub tab |
+| [crew-cards](packages/crew-cards), [crew-cards-ui](packages/crew-cards-ui) | The `show_ui` tool and its shadcn/ui-style cards |
 | [crew-stock-chart](packages/crew-stock-chart), [crew-stock-chart-ui](packages/crew-stock-chart-ui) | A stock chart tool and card over Yahoo Finance |
 
 Each package has its own README.
+
+The experimental [trading desk](trading) is source only: it is not part of the bundle or the npm release.
 
 ## Develop from source
 
@@ -168,7 +173,7 @@ pnpm vitest run packages/experimental/crew-roster
 
 ## Releasing
 
-Crew is published as 20 unscoped packages: `dsh-agent-crew` (the bundle users install) and one `dsh-agent-crew-<name>` per package. They all share one version, set in the root [`package.json`](package.json).
+Crew is published as 22 unscoped packages: `dsh-agent-crew` (the bundle users install) and one `dsh-agent-crew-<name>` per package. They all share one version, set in the root [`package.json`](package.json).
 
 After building the dsh checkout, stage and pack them:
 
