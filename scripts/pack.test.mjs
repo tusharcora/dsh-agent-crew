@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFileSync } from 'node:fs'
-import { CORE_RANGE, publishManifest, publishSpec, renameText } from './pack.mjs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { CORE_RANGE, publishable, publishManifest, publishSpec, renameText } from './pack.mjs'
 
 const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -37,4 +39,17 @@ test('publishManifest leaves no workspace specs and marks peers optional', () =>
   assert.equal(out.repository.directory, 'packages/crew-kanban')
   assert.ok(out.files.includes('LICENSE'))
   assert.throws(() => publishManifest({ name: 'x', dependencies: { y: 'workspace:^' } }, 'crew-x'), /no published range/)
+})
+
+test('publishable skips private packages and anything that is not a crew package', () => {
+  const root = mkdtempSync(join(tmpdir(), 'crew-pack-'))
+  try {
+    for (const [name, manifest] of [['crew-roster', {}], ['crew-trading', { private: true }], ['trading', {}]]) {
+      mkdirSync(join(root, name))
+      writeFileSync(join(root, name, 'package.json'), JSON.stringify(manifest))
+    }
+    assert.deepEqual(publishable(root), ['crew-roster'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

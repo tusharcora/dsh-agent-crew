@@ -1,0 +1,49 @@
+.chart {
+  --trading-chart-text: var(--dsw-alias-label-secondary);
+  --trading-chart-grid: var(--dsw-alias-border-l1);
+  --trading-chart-up: var(--dsw-alias-state-success-primary);
+  --trading-chart-down: var(--dsw-alias-state-error-primary);
+  --trading-chart-sma: var(--dsw-alias-state-business-primary);
+  --trading-chart-ema: var(--dsw-alias-state-warn-primary);
+  --trading-chart-band: var(--dsw-alias-label-tertiary);
+  --trading-chart-oscillator: var(--dsw-alias-state-business-primary);
+  --trading-chart-signal: var(--dsw-alias-state-warn-primary);
+  --trading-chart-position: var(--dsw-alias-label-primary);
+  --trading-chart-order: var(--dsw-alias-state-warn-primary);
+  --trading-chart-proposal: var(--dsw-alias-state-warn-primary);
+  --trading-chart-annotation: var(--dsw-alias-state-business-primary);
+  /* The zone fill is drawn at 12% opacity on the canvas; the session token is already translucent in both themes. */
+  --trading-chart-zone: var(--dsw-alias-state-business-primary);
+  --trading-chart-session: var(--dsw-alias-interactive-bg-hover);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Grows into spare panel height but never shrinks below its basis: the panel scrolls instead of overlapping the canvas. */
+  min-height: 0;
+  flex: 1 0 320px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font: var(--dsw-font-xs-13);
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.stale { color: var(--dsw-alias-state-warn-primary); }
+
+.canvas { flex: 1 1 auto; min-height: 240px; }
+
+.overlay {
+  position: absolute;
+  inset: 32px 0 0;
+  display: grid;
+  place-items: center;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-tertiary);
+  pointer-events: none;
+}
