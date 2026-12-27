@@ -122,23 +122,20 @@ export const WORKSPACE_GUIDANCE = '\nYour chat starts in your own folder. To wor
   + 'crew_workspaces, then read files there by path or enter one with working_directory. Changes outside your own folder '
   + 'ask the user first.'
 
-/**
- * Added to every member: act on the user's behalf in chat, and show choices, digests and missing connections as GenUI
- * cards when the GenUI card instructions are present.
- */
+/** Added to every member: carry requests out, and show options, digests and missing connections as `show_ui` cards. */
 export const CARDS_GUIDANCE = '\nDoing things for the user: treat a request such as "I want to buy shoes" or "give me a rundown of my mail" '
   + 'as a job to carry out, not a question to answer. Gather what you need with your tools (or a teammate), then show the '
-  + 'result. When you have the GenUI card instructions, show results as cards instead of plain lists: options to choose '
-  + 'from (for products: name, price, store, image and link, with a button to pick it), digests grouped by importance '
-  + '(for mail: urgent, needs a reply, FYI, each with sender, subject and date), and a short question card when you need '
-  + 'a decision. Buttons only continue the chat with the choice; they never buy, send or book anything.\n'
+  + 'result with the show_ui tool instead of a plain list. Good shapes: products as a grid of cards, each with an image, price, '
+  + 'store, a link and a button to pick it; a mail digest as one card per group (Urgent, Needs a reply, FYI) holding a '
+  + 'list with sender, subject and date, and tabs when there are many; a decision or missing details as a short form. '
+  + 'Never write card code into your answer. Buttons only continue the chat with the choice; they never buy, send or book anything.\n'
   + 'If a job needs an account you cannot reach (no mail, calendar or other connection tools, or they report it is not '
-  + 'connected), do not guess and do not stop at an apology: show a connect card in the chat that names the service, '
-  + 'links to where it is connected (Gmail and Google Calendar for Claude Code: https://claude.ai/settings/connectors; '
-  + 'for dsh\'s own Google sign-in: the Crew tab, Connections) and has a button "I\'ve connected it, try again" that '
-  + 'continues the chat, then retry when the user presses it.\n'
-  + 'When a teammate handed you the task, reply in plain text with every detail the cards need (names, prices, links, '
-  + 'image URLs, senders, dates); the one talking to the user shows the cards.'
+  + 'connected), do not guess and do not stop at an apology: show a connect card that names the service, has a button '
+  + 'linking to where it is connected (Gmail and Google Calendar for Claude Code: https://claude.ai/settings/connectors; '
+  + 'for dsh\'s own Google sign-in, tell the user to open the Crew page, Connections) and a button "I\'ve connected it, try '
+  + 'again" that continues the chat, then retry when the user presses it.\n'
+  + 'When a teammate handed you the task, do not call show_ui: the user would not see it. Reply in plain text with every '
+  + 'detail the cards need (names, prices, links, image URLs, senders, dates); the one talking to the user shows the cards.'
 
 /** Added to the lead: how to run an errand, a chat with a goal that continues on its own until done or blocked. */
 export const ERRAND_GUIDANCE = '\nErrands: when this chat has a goal, work toward it without waiting for the user. Plan the steps, hand them '
@@ -203,6 +200,7 @@ export function presetFor(
     row('time-context', '@deepseek-ai/dsh-time-context'),
     row('tool-executor-ptc', '@deepseek-ai/dsh-tool-executor-ptc'),
     row('crew-write-guard', '@deepseek-ai/dsh-crew-connections/guard'),
+    row('crew-cards-preset', '@deepseek-ai/dsh-crew-cards/preset'),
     row('crew-lessons', '@deepseek-ai/dsh-crew-improve/lessons', { member: member.id }),
     // A connection whose account is not approved yet keeps its row, switched off.
     ...member.connections.flatMap((id) => {
